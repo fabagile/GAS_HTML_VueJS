@@ -1,0 +1,78 @@
+<script>
+  function useAppLogic(appData, route) {
+    const { ref, computed, watch } = Vue;
+
+    const recherche = ref('');
+    const filtresSelectionnes = ref({});
+
+    // 1. Déduction du domaine
+    const currentDomain = computed(() => {
+      const path = route.path.replace('/', '');
+      return DOMAIN_CONFIGS[path] ? path : 'resas';
+    });
+
+    // 2. Headers dynamiques
+    const currentHeaders = computed(() => DOMAIN_CONFIGS[currentDomain.value]?.headers ?? []);
+
+    // 3. Options des menus déroulants
+    const optionsFiltres = (key) => {
+      const domain = currentDomain.value;
+      const data = appData.value[domain] ?? [];
+      return [...new Set(data.map(item => item[key]).filter(Boolean))].sort();
+    };
+
+    // 4. Reset des filtres au changement d'onglet
+    watch(currentDomain, () => {
+      filtresSelectionnes.value = {};
+    });
+
+    // 5. LE CŒUR : Filtrage et Tri
+    const itemsFiltres = computed(() => {
+      const domain = currentDomain.value;
+      if (!domain) return [];
+
+      let data = [...(appData.value?.[domain] ?? [])];
+
+      // A. Recherche textuelle
+      const q = recherche.value?.toLowerCase().trim();
+      if (q) {
+        const keysToSearch = DOMAIN_CONFIGS[domain]?.headers?.map(h => h.key) ?? [];
+        data = data.filter(item =>
+          keysToSearch.some(k => String(item?.[k] ?? '').toLowerCase().includes(q))
+        );
+      }
+
+      // B. Filtres Select
+      const filtres = filtresSelectionnes.value;
+      if (filtres && Object.keys(filtres).length > 0) {
+        Object.keys(filtres).forEach(key => {
+          const val = filtres[key];
+          if (val !== null && val !== undefined && val !== '') {
+            data = data.filter(item => String(item?.[key] ?? '') === String(val));
+          }
+        });
+      }
+
+      // C. Tri (Utilise la config du domaine)
+      const sortCfg = DOMAIN_CONFIGS[domain]?.sortBy ?? { key: 'id', order: 'asc' };
+      data.sort((a, b) => {
+        const valA = String(a[sortCfg.key] ?? '');
+        const valB = String(b[sortCfg.key] ?? '');
+        const res = valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' });
+        return sortCfg.order === 'asc' ? res : -res;
+      });
+
+      return data;
+    });
+
+    // UN SEUL RETURN à la fin
+    return {
+      recherche,
+      filtresSelectionnes,
+      itemsFiltres,
+      optionsFiltres,
+      currentHeaders,
+      currentDomain
+    };
+  }
+</script>

@@ -1,0 +1,68 @@
+<script type="text/x-template" id="table-template">
+  <v-card border flat class="rounded-lg">
+  
+    <v-data-table
+      :items="items"
+      :headers="headers"
+      :search="''"
+      hover
+      density="comfortable"
+      class="bg-transparent"
+    >
+      <template v-slot:item.Statut="{ value }">
+        <v-chip :color="value === 'Urgent' ? 'red' : 'blue'" size="small">
+          {{ value }}
+        </v-chip>
+      </template>
+    </v-data-table>
+  </v-card>
+</script>
+
+<script type="text/x-template" id="card-template">
+  <v-card class="mx-auto" elevation="2">
+    <v-card-item>
+      <v-card-title>{{ item.Nom || 'Sans nom' }}</v-card-title>
+      <v-card-subtitle>ID: {{ item.ID }}</v-card-subtitle>
+    </v-card-item>
+
+    <v-card-text>
+      <div class="mb-1"><strong>Modèle:</strong> {{ item.Modèle }}</div>
+      <div><strong>S/N:</strong> {{ item['N° de série'] }}</div>
+      <div><strong>Propriétaire:</strong> {{ item.Propriétaire }}</div>
+
+    </v-card-text>
+
+    <v-divider></v-divider>
+
+    <v-card-actions>
+      <v-spacer></v-spacer>
+      <v-btn color="primary" variant="text" prepend-icon="mdi-pencil" @click="$emit('edit', item)">
+        Modifier
+      </v-btn>
+    </v-card-actions>
+  </v-card>
+</script>
+
+<script>
+  const TableComp = {
+    // On reçoit les données via les props (depuis le routeur ou le parent)
+    props: {
+      items: { type: Array, default: () => [] },
+      headers: { type: Array, default: () => [] },
+      search: { type: String, default: "" }
+    },
+    template: '#table-template' // Lien direct avec l'ID du script ci-dessus
+  };
+
+  // Si tu as un autre composant (ex: pour l'astro ou les lots)
+  const CardComp = {
+    props: ['items', 'search'],
+    template: '#card-template'
+  };
+
+  // Le dictionnaire de correspondance pour App.html
+  var COMPONENT_MAP = {
+    TableComp,
+    CardComp
+  };
+</script>

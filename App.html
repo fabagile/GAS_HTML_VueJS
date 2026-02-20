@@ -1,0 +1,55 @@
+<script>
+  // 1. Génération des routes (Utilise COMPONENT_MAP défini dans Components.html)
+  const routes = Object.keys(DOMAIN_CONFIGS).map(key => {
+    const config = DOMAIN_CONFIGS[key];
+    return {
+      path: `/${key}`,
+      component: COMPONENT_MAP[config.component],
+      props: true
+    };
+  });
+
+  // 2. Configuration du Router
+  const router = VueRouter.createRouter({
+    history: VueRouter.createWebHashHistory(),
+    routes: [...routes, { path: '/', redirect: '/resas' }]
+  });
+
+  // 3. Définition de l'objet App (Le cerveau)
+  const App = {
+    setup() {
+      const appData = Vue.ref({ materiel: [], terminaux: [], resas: [], journal: [] });
+      const chargement = Vue.ref(true);
+      const route = VueRouter.useRoute();
+
+      // On initialise la logique
+      const logic = useAppLogic(appData, route);
+
+      Vue.onMounted(() => {
+        const el = document.getElementById('data-inject');
+        const fullData = JSON.parse(el?.textContent ?? '{}');
+        appData.value = fullData;
+        chargement.value = false;
+      });
+
+      return {
+        ...logic,
+        domainConfigs: DOMAIN_CONFIGS,
+        chargement,
+      }
+    },
+    // On récupère le template HTML
+    template: document.getElementById('app-template').innerHTML
+  };
+
+  // 4. LANCEMENT (L'allumage des moteurs)
+  // Ces lignes doivent impérativement être EN DEHORS de l'objet App
+  const vuetify = Vuetify.createVuetify();
+  const app = Vue.createApp(App);
+
+  app.use(router);
+  app.use(vuetify);
+
+  // On monte l'application sur la div <div id="app"></div> de ton Index.html
+  app.mount('#app');
+</script>
