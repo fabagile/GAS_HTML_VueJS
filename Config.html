@@ -1,0 +1,78 @@
+<script>
+  const DOMAIN_CONFIGS = {
+    resas: {
+      label: 'Réservations',
+      icon: 'mdi-calendar-clock',
+      component: 'TableComp',
+      headers: [
+        { title: "Ticket", key: "Ticket" },
+        { title: "Résumé", key: "Résumé" },
+        { title: "Etat", key: "Etat" },
+        { title: "Demandeur", key: "Demandeur" },
+        { title: "Résolution", key: "Résolution" }
+      ],
+      sortBy: { key: "Ticket", order: "desc" },
+      filters: {
+        keys: [
+          'Etat', 'Résolution'
+        ]
+      }
+    },
+    materiel: {
+      label: 'Matériel',
+      icon: 'mdi-laptop',
+      component: 'TableComp',
+      headers: [
+        { title: "Etiquette", key: "Etiquette" },
+        { title: "N° de série", key: "N° de série" },
+        { title: "Modèle", key: "Modèle" },
+        { title: "Nom d'hôte", key: "Nom d'hôte" },
+        { title: "Propriétaire", key: "Propriétaire" },
+        { title: "Salle", key: "Salle" }
+      ],
+      sortBy: { key: "Salle", order: "asc" },
+      filters: {
+        keys: null
+      }
+    },
+    terminaux: {
+      label: 'Terminaux',
+      icon: 'mdi-cellphone',
+      component: 'TableComp',
+      headers: [
+        { title: "Modèle", key: "Modèle" },
+        { title: "Nom d'hôte", key: "Nom d'hôte" },
+        { title: "Catégorie", key: "Catégorie" },
+        { title: "OS", key: "OS" },
+        // { title: "NB jours écoulés", key: "Jours écoulés" },
+        { title: "Obsolète", key: "Obsolète" },
+        { title: "Mobilité", key: "Mobilité" }
+      ],
+      sortBy: { key: "Catégorie", order: "desc" },
+      filters: {
+        keys: [
+          'Catégorie', 'OS', 'Mobilité'
+        ]
+      }
+    },
+    journal: {
+      label: 'Journal',
+      icon: 'mdi-pencil',
+      component: 'TableComp',
+      headers: [
+        { title: "Date", key: "Date" },
+        { title: "Cadre", key: "Cadre" },
+        { title: "Evénement", key: "Evénement" },
+        { title: "Contact", key: "Contact" },
+        // { title: "Cadre", key: "Cadre"},
+        { title: "Entré par", key: "Entré par" },
+        // { title: "Obsolète", key: "Obsolète" }
+      ],
+      sortBy: { key: "Date", order: "desc" },
+      filters: {
+        keys: null
+      }
+    }
+  }
+
+</script>

@@ -1,0 +1,39 @@
+<v-app>
+  <v-app-bar color="blue-grey-darken-3">
+    <v-app-bar-title>SDR | {{ domainConfigs[currentDomain]?.label || 'Chargement...' }}</v-app-bar-title>
+
+    <v-spacer></v-spacer>
+
+    <v-btn v-for="(cfg, key) in domainConfigs" :key="key" :to="'/' + key" :prepend-icon="cfg.icon" variant="tonal">
+      {{ cfg?.label }}
+    </v-btn>
+  </v-app-bar>
+
+  <v-main>
+    <v-container fluid>
+
+      <v-card class="mb-4 pa-2" variant="flat" color="grey-lighten-4">
+        <v-row dense align="center">
+
+          <v-col cols="12" md="4">
+            <v-text-field v-model="recherche" prepend-inner-icon="mdi-magnify" label="Recherche rapide..."
+              variant="solo" density="compact" hide-details clearable></v-text-field>
+          </v-col>
+
+          <template v-if="domainConfigs[currentDomain]?.filters?.keys">
+            <v-col v-for="key in (domainConfigs[currentDomain]?.filters?.keys ?? [])" :key="key" cols="12" sm="3"
+              md="2">
+              <v-select v-model="filtresSelectionnes[key]" :label="key" :items="optionsFiltres?.(key) ?? []"
+                variant="outlined" density="compact" hide-details clearable></v-select>
+            </v-col>
+          </template>
+
+        </v-row>
+      </v-card>
+
+      <router-view :items="itemsFiltres" :headers="currentHeaders" :search="recherche">
+      </router-view>
+
+    </v-container>
+  </v-main>
+</v-app>
